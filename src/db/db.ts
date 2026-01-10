@@ -6,6 +6,7 @@ async function MongodbConnect() {
     console.log("MongoDB connnected!");
   } catch (error) {
     console.log(error);
+    return;
   }
 }
 
