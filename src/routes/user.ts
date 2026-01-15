@@ -53,26 +53,30 @@ userRouter.post("/content", authMiddleware, async (req, res) => {
 });
 
 // delete content
-userRouter.delete("/content", authMiddleware, async (req: any, res) => {
-  const { contentId } = req.body();
+userRouter.delete(
+  "/content/:contentId",
+  authMiddleware,
+  async (req: any, res) => {
+    const contentId = req.params.contentId;
 
-  try {
-    const content = await Content.findOne({
-      _id: contentId,
-      userId: req.userId,
-    });
+    try {
+      const content = await Content.findOne({
+        _id: contentId,
+        userId: req.userId,
+      });
 
-    if (!content) {
-      return res.status(404).json({ error: "Content not found!" });
+      if (!content) {
+        return res.status(404).json({ error: "Content not found!" });
+      }
+
+      await Content.deleteOne({ _id: content.id });
+      res.status(200).json({ message: "Content deleted successfully!" });
+    } catch (error) {
+      console.log(error);
+      req.status(504).json({ error: "Error while deleting content!" + error });
     }
-
-    await Content.deleteOne({ _id: content.id });
-    res.status(200).json({ message: "Content deleted successfully!" });
-  } catch (error) {
-    console.log(error);
-    req.status(504).json({ error: "Error while deleting content!" + error });
   }
-});
+);
 
 // Make the brain sharable or not
 userRouter.post("/brain/share", authMiddleware, async (req, res) => {
